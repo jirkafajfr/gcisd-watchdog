@@ -1,9 +1,13 @@
 name: Validate Docker Build
 
-# This repo is public: pull requests (including forks) must never run on the
-# self-hosted bitbox runners (privileged Docker-in-Docker on the home LAN).
-# PR validation runs on GitHub-hosted runners. Only pipeline.yml (schedule /
-# manual dispatch, never PRs) uses bitbox-runners-watchdog.
+# Runs on the self-hosted bitbox runner (privileged Docker-in-Docker on the home
+# LAN), so it must only build code from trusted people. This repo is public:
+# - the job starts only for PRs from a branch of this repo (people with write
+#   access, and Dependabot); PRs from forks skip it;
+# - a fork PR runs the fork's copy of this file and could drop that check, so
+#   the repo setting "Require approval for all external contributors"
+#   (Settings > Actions) must stay on: no fork workflow runs until the owner
+#   approves it.
 on:
   pull_request:
 
@@ -12,7 +16,8 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: bitbox-runners-watchdog
     steps:
       - uses: actions/checkout@v6
 
